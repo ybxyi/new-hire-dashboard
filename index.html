@@ -269,7 +269,10 @@ renderSheetRows();
 document.getElementById('add-sheet-btn').addEventListener('click', () => { sheets.push({id:'',label:''}); renderSheetRows(); });
 document.getElementById('sheet-rows').addEventListener('input', e => {
   const idx = +e.target.dataset.idx, type = e.target.dataset.type;
-  if (type) sheets[idx][type] = e.target.value.trim();
+  if (type) {
+    sheets[idx][type] = e.target.value.trim();
+    localStorage.setItem('nhd_sheets', JSON.stringify(sheets));
+  }
 });
 document.getElementById('sheet-rows').addEventListener('click', e => {
   if (e.target.classList.contains('btn-remove')) {
