@@ -7,15 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d0f14;
-    --surface: #151820;
-    --surface2: #1c2030;
-    --border: #2a2f3f;
-    --accent: #00e5a0;
-    --accent2: #0090ff;
-    --warn: #ff6b35;
-    --text: #e8ecf4;
-    --muted: #6b7394;
+    --bg: #0d0f14; --surface: #151820; --surface2: #1c2030;
+    --border: #2a2f3f; --accent: #00e5a0; --accent2: #0090ff;
+    --warn: #ff6b35; --text: #e8ecf4; --muted: #6b7394;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; min-height: 100vh; }
@@ -26,6 +20,7 @@
   .login-box p { color: var(--muted); font-size: 13px; margin-bottom: 32px; line-height: 1.6; }
   #google-signin-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #333; border: none; border-radius: 8px; padding: 12px 24px; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%; transition: opacity 0.2s; }
   #google-signin-btn:hover { opacity: 0.88; }
+  #google-signin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   #app { display: none; flex-direction: column; min-height: 100vh; }
   header { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 100; }
@@ -37,16 +32,15 @@
   #signout-btn:hover { border-color: var(--warn); color: var(--warn); }
 
   .controls { padding: 20px 28px; border-bottom: 1px solid var(--border); background: var(--surface); }
-  .controls label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 10px; }
-  .controls-note { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
-  .controls-note span { color: var(--accent); font-family: 'IBM Plex Mono', monospace; }
+  .controls label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px; }
+  .controls-note { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .controls-note code { color: var(--accent); font-family: 'IBM Plex Mono', monospace; background: var(--surface2); padding: 1px 5px; border-radius: 3px; }
   #sheet-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
   .sheet-row { display: flex; gap: 8px; align-items: center; }
   .sheet-row input { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 12px; outline: none; transition: border-color 0.2s; }
   .sheet-row input:focus { border-color: var(--accent2); }
   .sheet-row input::placeholder { color: var(--muted); }
-  .input-id { flex: 2; }
-  .input-label { flex: 1; max-width: 200px; }
+  .input-id { flex: 2; } .input-label { flex: 1; max-width: 200px; }
   .btn-small { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 7px 14px; font-size: 12px; cursor: pointer; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; transition: all 0.2s; }
   .btn-small:hover { border-color: var(--accent2); color: var(--accent2); }
   .btn-remove:hover { border-color: var(--warn) !important; color: var(--warn) !important; }
@@ -101,7 +95,6 @@
   .center-msg { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 28px; color: var(--muted); gap: 12px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
   .spinner { width: 32px; height: 32px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .error-row { color: var(--warn); font-size: 12px; padding: 4px 0; }
 </style>
 </head>
 <body>
@@ -130,8 +123,8 @@
   </header>
 
   <div class="controls">
-    <label>Workbooks — Applicants sheet will be loaded automatically</label>
-    <p class="controls-note">Paste the Sheet ID from the URL: docs.google.com/spreadsheets/d/<span>SHEET_ID</span>/edit</p>
+    <label>Workbooks — Applicants tab loaded automatically</label>
+    <p class="controls-note">Sheet ID is the part between <code>/d/</code> and <code>/edit</code> in the URL</p>
     <div id="sheet-rows"></div>
     <div class="controls-actions">
       <button class="btn-small" id="add-sheet-btn">+ Add workbook</button>
@@ -156,14 +149,8 @@
     <input type="number" class="days-input" id="new-days" value="30" min="1" max="365">
     <span class="days-label">days</span>
     <div class="stats-bar">
-      <div class="stat">
-        <div class="stat-num" id="stat-total">—</div>
-        <div class="stat-label">Total</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num" id="stat-new">—</div>
-        <div class="stat-label">New</div>
-      </div>
+      <div class="stat"><div class="stat-num" id="stat-total">—</div><div class="stat-label">Total</div></div>
+      <div class="stat"><div class="stat-num" id="stat-new">—</div><div class="stat-label">New</div></div>
     </div>
   </div>
 
@@ -185,42 +172,101 @@
   </div>
 </div>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- Load gapi first, then gsi -->
+<script src="https://apis.google.com/js/api.js"></script>
+<script src="https://accounts.google.com/gsi/client"></script>
 <script>
 const CLIENT_ID = '524732053052-vs90j0q4lhts9pi0i8gp5ld89i55gpd7.apps.googleusercontent.com';
-const SCOPES = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+const API_KEY   = ''; // not needed for OAuth flow
+const SCOPES    = 'https://www.googleapis.com/auth/spreadsheets.readonly';
 
-let accessToken = null;
-let allDrivers = [];
-let sortCol = 'driverName';
-let sortDir = 'asc';
-let activeFilter = 'all';
-let newDays = 30;
+let tokenClient = null;
+let gapiReady   = false;
+let gsiReady    = false;
+let allDrivers  = [];
+let sortCol = 'driverName', sortDir = 'asc', activeFilter = 'all', newDays = 30;
+
+// ── INIT GAPI ──
+gapi.load('client', async () => {
+  await gapi.client.init({
+    discoveryDocs: ['https://sheets.googleapis.com/$discovery/rest?version=v4'],
+  });
+  gapiReady = true;
+  maybeEnableSignin();
+});
+
+// ── INIT GSI ──
+window.addEventListener('load', () => {
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: handleToken,
+  });
+  gsiReady = true;
+  maybeEnableSignin();
+});
+
+function maybeEnableSignin() {
+  if (gapiReady && gsiReady) {
+    document.getElementById('google-signin-btn').disabled = false;
+  }
+}
+
+// Disable button until both libs ready
+document.getElementById('google-signin-btn').disabled = true;
+document.getElementById('google-signin-btn').addEventListener('click', () => {
+  tokenClient.requestAccessToken({ prompt: 'consent' });
+});
+
+function handleToken(resp) {
+  if (resp.error) { console.error(resp); return; }
+  // Token is now set on gapi.client automatically
+  showApp();
+}
+
+document.getElementById('signout-btn').addEventListener('click', () => {
+  const token = gapi.client.getToken();
+  if (token) google.accounts.oauth2.revoke(token.access_token, () => {});
+  gapi.client.setToken(null);
+  allDrivers = [];
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('table-msg').innerHTML = 'Add workbook IDs above and click Load data';
+  document.getElementById('data-table').style.display = 'none';
+});
+
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  // Get user info
+  fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: `Bearer ${gapi.client.getToken().access_token}` }
+  }).then(r => r.json()).then(info => {
+    document.getElementById('user-name').textContent = info.name || info.email;
+    if (info.picture) { const av = document.getElementById('user-avatar'); av.src = info.picture; av.style.display = 'block'; }
+  }).catch(() => {});
+}
 
 // ── SHEET ROWS ──
-const savedSheets = JSON.parse(localStorage.getItem('sheetIds') || '[]');
+const savedSheets = JSON.parse(localStorage.getItem('nhd_sheets') || '[]');
 const sheets = savedSheets.length ? savedSheets : [{ id: '', label: '' }];
 
 function renderSheetRows() {
-  const container = document.getElementById('sheet-rows');
-  container.innerHTML = '';
+  const c = document.getElementById('sheet-rows');
+  c.innerHTML = '';
   sheets.forEach((s, i) => {
     const row = document.createElement('div');
     row.className = 'sheet-row';
     row.innerHTML = `
       <input class="input-id" type="text" placeholder="Sheet ID" value="${s.id}" data-idx="${i}" data-type="id">
       <input class="input-label" type="text" placeholder="Company name" value="${s.label}" data-idx="${i}" data-type="label">
-      <button class="btn-small btn-remove" data-idx="${i}">✕</button>
-    `;
-    container.appendChild(row);
+      <button class="btn-small btn-remove" data-idx="${i}">✕</button>`;
+    c.appendChild(row);
   });
 }
 renderSheetRows();
 
-document.getElementById('add-sheet-btn').addEventListener('click', () => {
-  sheets.push({ id: '', label: '' });
-  renderSheetRows();
-});
+document.getElementById('add-sheet-btn').addEventListener('click', () => { sheets.push({id:'',label:''}); renderSheetRows(); });
 document.getElementById('sheet-rows').addEventListener('input', e => {
   const idx = +e.target.dataset.idx, type = e.target.dataset.type;
   if (type) sheets[idx][type] = e.target.value.trim();
@@ -228,34 +274,10 @@ document.getElementById('sheet-rows').addEventListener('input', e => {
 document.getElementById('sheet-rows').addEventListener('click', e => {
   if (e.target.classList.contains('btn-remove')) {
     sheets.splice(+e.target.dataset.idx, 1);
-    if (!sheets.length) sheets.push({ id: '', label: '' });
+    if (!sheets.length) sheets.push({id:'',label:''});
     renderSheetRows();
   }
 });
-
-// ── AUTH ──
-document.getElementById('google-signin-btn').addEventListener('click', () => {
-  google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID, scope: SCOPES,
-    callback: (resp) => { if (resp.access_token) { accessToken = resp.access_token; showApp(); } }
-  }).requestAccessToken();
-});
-
-document.getElementById('signout-btn').addEventListener('click', () => {
-  accessToken = null; allDrivers = [];
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
-});
-
-function showApp() {
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('app').style.display = 'flex';
-  fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${accessToken}` } })
-    .then(r => r.json()).then(info => {
-      document.getElementById('user-name').textContent = info.name || info.email;
-      if (info.picture) { const av = document.getElementById('user-avatar'); av.src = info.picture; av.style.display = 'block'; }
-    }).catch(() => {});
-}
 
 // ── LOAD ──
 document.getElementById('load-btn').addEventListener('click', loadAll);
@@ -263,8 +285,9 @@ document.getElementById('load-btn').addEventListener('click', loadAll);
 async function loadAll() {
   const active = sheets.filter(s => s.id.trim());
   if (!active.length) { showMsg('Add at least one Sheet ID'); return; }
-  localStorage.setItem('sheetIds', JSON.stringify(sheets));
+  if (!gapi.client.getToken()) { showMsg('Please sign in first'); return; }
 
+  localStorage.setItem('nhd_sheets', JSON.stringify(sheets));
   const btn = document.getElementById('load-btn');
   btn.disabled = true; btn.textContent = 'Loading…';
   showMsg('<div class="spinner"></div><span>Fetching Applicants sheets…</span>');
@@ -272,35 +295,25 @@ async function loadAll() {
   allDrivers = [];
 
   for (const s of active) {
-    const label = s.label.trim() || s.id.slice(0, 10) + '…';
+    const label = s.label.trim() || s.id.slice(0,10)+'…';
     try {
-      // 1. Get list of sheets in the workbook
-      const metaResp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${s.id}?fields=sheets.properties`, {
-        headers: { Authorization: `Bearer ${accessToken}` }
+      // Get sheet metadata to find "Applicants" tab
+      const meta = await gapi.client.request({
+        path: `https://sheets.googleapis.com/v4/spreadsheets/${s.id}`,
+        params: { fields: 'sheets.properties' }
       });
-      if (!metaResp.ok) throw new Error(`Cannot access workbook (HTTP ${metaResp.status})`);
-      const meta = await metaResp.json();
-      const sheetsList = meta.sheets.map(sh => sh.properties);
+      const sheetsList = meta.result.sheets.map(sh => sh.properties);
+      const tab = sheetsList.find(sh => sh.title.toLowerCase().includes('applicant'));
 
-      // 2. Find "Applicants" tab (case-insensitive)
-      const applicantsSheet = sheetsList.find(sh => sh.title.toLowerCase().includes('applicant'));
-      if (!applicantsSheet) {
-        console.warn(`No Applicants tab found in: ${label}`);
-        continue;
-      }
+      if (!tab) { console.warn(`No Applicants tab in: ${label}`); continue; }
 
-      // 3. Fetch data from that tab
-      const range = encodeURIComponent(`${applicantsSheet.title}!A1:Z1000`);
-      const dataResp = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${s.id}/values/${range}`, {
-        headers: { Authorization: `Bearer ${accessToken}` }
+      const data = await gapi.client.request({
+        path: `https://sheets.googleapis.com/v4/spreadsheets/${s.id}/values/${encodeURIComponent(tab.title + '!A1:Z1000')}`
       });
-      if (!dataResp.ok) throw new Error(`Cannot read Applicants tab (HTTP ${dataResp.status})`);
-      const data = await dataResp.json();
-      const rows = data.values || [];
-
+      const rows = data.result.values || [];
       allDrivers = allDrivers.concat(parseRows(rows, label));
-    } catch (e) {
-      console.error(`Error loading ${label}:`, e);
+    } catch(e) {
+      console.error(`Error: ${label}`, e);
     }
   }
 
@@ -310,85 +323,60 @@ async function loadAll() {
 
 function parseRows(rows, label) {
   if (rows.length < 2) return [];
-
-  // Find header row — first row that contains "driver" or "name"
-  let headerIdx = 0;
+  // Find header row
+  let hi = 0;
   for (let i = 0; i < Math.min(rows.length, 6); i++) {
-    const joined = rows[i].join(' ').toLowerCase();
-    if (joined.includes('driver') || joined.includes('name')) { headerIdx = i; break; }
+    if (rows[i].join(' ').toLowerCase().match(/driver|name/)) { hi = i; break; }
   }
-
-  const header = rows[headerIdx].map(h => (h || '').toString().toLowerCase().trim());
-
-  const col = (...names) => {
-    for (const n of names) {
-      const i = header.findIndex(h => h.includes(n));
-      if (i >= 0) return i;
-    }
-    return -1;
-  };
-
-  const SKIP_NAMES = ['folder id', 'folder link', 'folderid', 'folderlink'];
-  const skipCols = new Set(
-    SKIP_NAMES.map(n => header.findIndex(h => h.includes(n))).filter(i => i >= 0)
-  );
-
+  const header = rows[hi].map(h => (h||'').toString().toLowerCase().trim());
+  const col = (...names) => { for (const n of names) { const i = header.findIndex(h=>h.includes(n)); if(i>=0) return i; } return -1; };
   const cols = {
-    driverName: col('driver name', 'driver'),
-    dob:        col('date of birth', 'dob', 'birth'),
+    driverName: col('driver name','driver'),
+    dob:        col('date of birth','dob','birth'),
     phone:      col('phone'),
     email:      col('email'),
-    dotType:    col('dot / non', 'dot/non', 'non dot', 'dot'),
+    dotType:    col('dot / non','dot/non','non dot','dot'),
     cdlState:   col('cdl state'),
-    hireDate:   col('hire date', 'hire'),
-    appDate:    col('application date', 'application'),
+    hireDate:   col('hire date','hire'),
+    appDate:    col('application date','application'),
   };
-
-  const get = (row, i) => (i >= 0 && i < row.length) ? (row[i] || '').toString().trim() : '';
-
-  return rows.slice(headerIdx + 1)
-    .filter(r => r.some(c => c))
-    .map(r => ({
-      driverName: get(r, cols.driverName),
-      dob:        get(r, cols.dob),
-      phone:      get(r, cols.phone),
-      email:      get(r, cols.email),
-      dotType:    get(r, cols.dotType),
-      cdlState:   get(r, cols.cdlState),
-      hireDate:   get(r, cols.hireDate),
-      appDate:    get(r, cols.appDate),
-      sheetLabel: label,
-    }))
-    .filter(d => d.driverName);
+  const get = (r,i) => (i>=0&&i<r.length) ? (r[i]||'').toString().trim() : '';
+  return rows.slice(hi+1).filter(r=>r.some(c=>c)).map(r=>({
+    driverName: get(r,cols.driverName), dob: get(r,cols.dob),
+    phone: get(r,cols.phone), email: get(r,cols.email),
+    dotType: get(r,cols.dotType), cdlState: get(r,cols.cdlState),
+    hireDate: get(r,cols.hireDate), appDate: get(r,cols.appDate),
+    sheetLabel: label,
+  })).filter(d=>d.driverName);
 }
 
 // ── FILTER / SORT / RENDER ──
-function parseDate(s) { if (!s) return null; const d = new Date(s); return isNaN(d) ? null : d; }
+const parseDate = s => { if(!s) return null; const d=new Date(s); return isNaN(d)?null:d; };
 
 function isNew(d) {
-  const date = parseDate(d.hireDate) || parseDate(d.appDate);
-  if (!date) return false;
-  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - newDays);
-  return date >= cutoff;
+  const date = parseDate(d.hireDate)||parseDate(d.appDate);
+  if(!date) return false;
+  const cut = new Date(); cut.setDate(cut.getDate()-newDays);
+  return date >= cut;
 }
 
 function filterDrivers() {
   const q = document.getElementById('search').value.toLowerCase();
   return allDrivers.filter(d => {
-    if (q && !Object.values(d).some(v => v.toLowerCase?.().includes(q))) return false;
-    if (activeFilter === 'new') return isNew(d);
-    if (activeFilter === 'dot') return d.dotType.toUpperCase().includes('DOT') && !d.dotType.toUpperCase().includes('NON');
-    if (activeFilter === 'nondot') return d.dotType.toUpperCase().includes('NON');
+    if(q && !Object.values(d).some(v=>v.toLowerCase?.().includes(q))) return false;
+    if(activeFilter==='new') return isNew(d);
+    if(activeFilter==='dot') return d.dotType.toUpperCase().includes('DOT')&&!d.dotType.toUpperCase().includes('NON');
+    if(activeFilter==='nondot') return d.dotType.toUpperCase().includes('NON');
     return true;
   });
 }
 
 function sortDrivers(list) {
-  return [...list].sort((a, b) => {
-    let va = a[sortCol] || '', vb = b[sortCol] || '';
-    const da = parseDate(va), db = parseDate(vb);
-    if (da && db) return sortDir === 'asc' ? da - db : db - da;
-    return sortDir === 'asc' ? va.toLowerCase().localeCompare(vb.toLowerCase()) : vb.toLowerCase().localeCompare(va.toLowerCase());
+  return [...list].sort((a,b) => {
+    let va=a[sortCol]||'', vb=b[sortCol]||'';
+    const da=parseDate(va), db=parseDate(vb);
+    if(da&&db) return sortDir==='asc'?da-db:db-da;
+    return sortDir==='asc'?va.toLowerCase().localeCompare(vb.toLowerCase()):vb.toLowerCase().localeCompare(va.toLowerCase());
   });
 }
 
@@ -396,12 +384,11 @@ function renderTable() {
   const filtered = filterDrivers();
   document.getElementById('stat-total').textContent = allDrivers.length;
   document.getElementById('stat-new').textContent = allDrivers.filter(isNew).length;
-
   const tbody = document.getElementById('table-body');
   tbody.innerHTML = '';
 
-  if (!filtered.length) {
-    showMsg(allDrivers.length ? 'No applicants match the filter' : 'No applicants found — check Sheet IDs and permissions');
+  if(!filtered.length) {
+    showMsg(allDrivers.length ? 'No applicants match the filter' : 'No applicants found — check that the Applicants tab exists and you have access');
     document.getElementById('data-table').style.display = 'none';
     return;
   }
@@ -409,22 +396,18 @@ function renderTable() {
   document.getElementById('table-msg').style.display = 'none';
   document.getElementById('data-table').style.display = 'table';
 
-  // Group by company
   const groups = {};
-  sortDrivers(filtered).forEach(d => {
-    if (!groups[d.sheetLabel]) groups[d.sheetLabel] = [];
-    groups[d.sheetLabel].push(d);
-  });
+  sortDrivers(filtered).forEach(d => { if(!groups[d.sheetLabel]) groups[d.sheetLabel]=[]; groups[d.sheetLabel].push(d); });
 
-  let rowIdx = 0;
+  let idx=0;
   Object.entries(groups).forEach(([label, drivers]) => {
     const newCount = drivers.filter(isNew).length;
     const gh = document.createElement('tr');
     gh.className = 'group-header';
     gh.innerHTML = `<td colspan="6"><div class="group-header-inner">
       <span class="group-title">${label}</span>
-      <span class="group-stat">${drivers.length} applicant${drivers.length !== 1 ? 's' : ''}</span>
-      ${newCount ? `<span class="badge badge-new">${newCount} new</span>` : ''}
+      <span class="group-stat">${drivers.length} applicant${drivers.length!==1?'s':''}</span>
+      ${newCount?`<span class="badge badge-new">${newCount} new</span>`:''}
       <button class="group-toggle" data-group="${label}">collapse ▲</button>
     </div></td>`;
     tbody.appendChild(gh);
@@ -432,66 +415,53 @@ function renderTable() {
     drivers.forEach(d => {
       const tr = document.createElement('tr');
       tr.dataset.group = label;
-      tr.style.animationDelay = `${Math.min(rowIdx++, 40) * 10}ms`;
-
-      const newBadge = isNew(d) ? `<span class="badge badge-new">new</span> ` : '';
+      tr.style.animationDelay = `${Math.min(idx++,40)*10}ms`;
+      const newBadge = isNew(d)?`<span class="badge badge-new">new</span> `:'';
       const dotBadge = d.dotType.toUpperCase().includes('NON')
-        ? `<span class="badge badge-nondot">Non-DOT</span>`
-        : d.dotType ? `<span class="badge badge-dot">DOT</span>` : '—';
-
+        ?`<span class="badge badge-nondot">Non-DOT</span>`
+        :d.dotType?`<span class="badge badge-dot">DOT</span>`:'—';
       tr.innerHTML = `
         <td class="driver-name">${newBadge}${d.driverName}</td>
-        <td>${d.dob || '—'}</td>
-        <td>${d.phone || '—'}</td>
-        <td>${d.email || '—'}</td>
-        <td>${dotBadge}</td>
-        <td>${d.cdlState || '—'}</td>
-      `;
+        <td>${d.dob||'—'}</td><td>${d.phone||'—'}</td>
+        <td>${d.email||'—'}</td><td>${dotBadge}</td><td>${d.cdlState||'—'}</td>`;
       tbody.appendChild(tr);
     });
   });
 
-  // Sort indicators
   document.querySelectorAll('thead th[data-col]').forEach(th => {
-    th.classList.remove('sort-asc', 'sort-desc');
-    if (th.dataset.col === sortCol) th.classList.add(sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+    th.classList.remove('sort-asc','sort-desc');
+    if(th.dataset.col===sortCol) th.classList.add(sortDir==='asc'?'sort-asc':'sort-desc');
   });
 
-  // Collapse toggle
   tbody.onclick = e => {
     const btn = e.target.closest('.group-toggle');
-    if (!btn) return;
+    if(!btn) return;
     const grp = btn.dataset.group;
     const collapsed = btn.textContent.includes('expand');
-    tbody.querySelectorAll(`tr[data-group="${CSS.escape(grp)}"]`).forEach(r => r.style.display = collapsed ? '' : 'none');
-    btn.textContent = collapsed ? 'collapse ▲' : 'expand ▼';
+    tbody.querySelectorAll(`tr[data-group="${CSS.escape(grp)}"]`).forEach(r=>r.style.display=collapsed?'':'none');
+    btn.textContent = collapsed?'collapse ▲':'expand ▼';
   };
 }
 
 function showMsg(html) {
   const m = document.getElementById('table-msg');
-  m.style.display = 'flex'; m.innerHTML = html;
+  m.style.display='flex'; m.innerHTML=html;
 }
 
 document.querySelectorAll('thead th[data-col]').forEach(th => {
   th.addEventListener('click', () => {
-    sortCol === th.dataset.col ? (sortDir = sortDir === 'asc' ? 'desc' : 'asc') : (sortCol = th.dataset.col, sortDir = 'asc');
+    sortCol===th.dataset.col?(sortDir=sortDir==='asc'?'desc':'asc'):(sortCol=th.dataset.col,sortDir='asc');
     renderTable();
   });
 });
 document.getElementById('search').addEventListener('input', renderTable);
 document.querySelectorAll('.chip').forEach(chip => {
   chip.addEventListener('click', () => {
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    activeFilter = chip.dataset.filter;
-    renderTable();
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active'); activeFilter=chip.dataset.filter; renderTable();
   });
 });
-document.getElementById('new-days').addEventListener('input', e => {
-  newDays = parseInt(e.target.value) || 30;
-  renderTable();
-});
+document.getElementById('new-days').addEventListener('input', e => { newDays=parseInt(e.target.value)||30; renderTable(); });
 </script>
 </body>
 </html>
